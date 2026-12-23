@@ -10,7 +10,7 @@ import {
 } from "@/lib/mongodb";
 import { sendOrderToTelegram } from "@/lib/telegram";
 import { generateOrderNumber } from "@/lib/utils";
-import type { OrderItem } from "@/lib/supabase/types";
+import type { ItemCustomization, OrderItem } from "@/lib/supabase/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,7 +46,11 @@ export async function POST(request: NextRequest) {
     map_url?: string | null;
     cooking_notes?: string | null;
     idempotencyKey?: string | null;
-    items?: { menu_item_id: string; quantity: number }[];
+    items?: {
+      menu_item_id: string;
+      quantity: number;
+      customization?: ItemCustomization | null;
+    }[];
   };
 
   if (!body.items || body.items.length === 0) {
@@ -110,10 +114,48 @@ export async function POST(request: NextRequest) {
     const dish = dbDish ?? fallbackDish;
     if (!dish) continue;
 
-    const unitPrice = Math.round(Number(dish.priceInr));
-    const aggPrice = Math.round(
-      Number(dish.aggregatorPriceInr ?? unitPrice * 1.2)
+    const basePrice = Math.round(Number(dish.priceInr));
+    const baseAggPrice = Math.round(
+      Number(dish.aggregatorPriceInr ?? basePrice * 1.2)
     );
+
+    // Authoritatively validate & price customizations server-side
+    let verifiedCustomization: ItemCustomization | null = null;
+    let extraPrice = 0;
+
+    if (reqItem.customization) {
+      const c = reqItem.customization;
+      const validSpice = kitchenConfig.customizations.spiceLevels.includes(
+        c.spiceLevel as (typeof kitchenConfig.customizations.spiceLevels)[number]
+      )
+        ? c.spiceLevel
+        : undefined;
+
+      const matchedSide = kitchenConfig.customizations.sides.find(
+        (s) => s.id === c.sideId
+      );
+      if (matchedSide) {
+        extraPrice += matchedSide.priceInr;
+      }
+
+      const requestedAddonIds = (c.addons ?? []).map((a) => a.id);
+      const matchedAddons = kitchenConfig.customizations.addons.filter((a) =>
+        requestedAddonIds.includes(a.id)
+      );
+      extraPrice += matchedAddons.reduce((s, a) => s + a.priceInr, 0);
+
+      verifiedCustomization = {
+        spiceLevel: validSpice,
+        sideId: matchedSide?.id,
+        sideLabel: matchedSide?.label,
+        sidePriceInr: matchedSide?.priceInr ?? 0,
+        addons: matchedAddons,
+        cookingNote: c.cookingNote?.trim().slice(0, 160) || undefined,
+      };
+    }
+
+    const unitPrice = basePrice + extraPrice;
+    const aggPrice = baseAggPrice + extraPrice;
     const lineTotal = unitPrice * qty;
 
     subtotalInr += lineTotal;
@@ -127,6 +169,7 @@ export async function POST(request: NextRequest) {
       unit_price_inr: unitPrice,
       quantity: qty,
       line_total_inr: lineTotal,
+      customization: verifiedCustomization,
     });
   }
 

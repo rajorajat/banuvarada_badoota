@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
         .replace(/^-+|-+$/g, "")}-${Math.floor(Math.random() * 90 + 10)}`,
     name: body.name.trim(),
     kannadaName: (body.kannadaName || body.name).trim(),
-    category: body.category ?? "Naati Curries",
+    category: body.category ?? "Naati Curries & Gravy",
     description:
       body.description?.trim() ||
       "Freshly prepared small-batch Karnataka delicacy cooked in stone-ground masalas.",

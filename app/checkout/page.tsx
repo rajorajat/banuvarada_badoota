@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import { kitchenConfig } from "@/config/kitchen";
 import { calculateEstimatedSavings, formatInr } from "@/lib/utils";
-import { useCartHydrated } from "@/store/cart";
+import { formatCustomizationSummary, useCartHydrated } from "@/store/cart";
+import { ManualBookingStrip } from "@/components/ManualBookingStrip";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -125,6 +126,7 @@ export default function CheckoutPage() {
           items: items.map((item) => ({
             menu_item_id: item.id,
             quantity: item.quantity,
+            customization: item.customization ?? null,
           })),
         }),
       });
@@ -418,24 +420,34 @@ export default function CheckoutPage() {
             </p>
 
             <ul className="mt-5 divide-y divide-parchment-border">
-              {items.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-start justify-between gap-3 py-3 text-sm"
-                >
-                  <div>
-                    <p className="font-medium text-ink">
-                      {item.quantity} × {item.name}
-                    </p>
-                    <p className="font-kannada text-[11px] text-byadagi/75">
-                      {item.kannadaName}
-                    </p>
-                  </div>
-                  <span className="shrink-0 font-semibold text-ink">
-                    {formatInr(item.priceInr * item.quantity)}
-                  </span>
-                </li>
-              ))}
+              {items.map((item) => {
+                const customSummary = formatCustomizationSummary(
+                  item.customization
+                );
+                return (
+                  <li
+                    key={item.cartKey}
+                    className="flex items-start justify-between gap-3 py-3 text-sm"
+                  >
+                    <div>
+                      <p className="font-medium text-ink">
+                        {item.quantity} × {item.name}
+                      </p>
+                      <p className="font-kannada text-[11px] text-byadagi/75">
+                        {item.kannadaName}
+                      </p>
+                      {customSummary && (
+                        <p className="mt-1 text-[11px] text-ink-muted">
+                          {customSummary}
+                        </p>
+                      )}
+                    </div>
+                    <span className="shrink-0 font-semibold text-ink">
+                      {formatInr(item.priceInr * item.quantity)}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
 
             <div className="mt-5 space-y-2.5 border-t border-parchment-border pt-4 text-sm">
@@ -457,6 +469,14 @@ export default function CheckoutPage() {
 
             <div className="mt-4 rounded-2xl border border-leaf/25 bg-leaf-soft p-3.5 text-xs text-leaf">
               <strong>You saved {formatInr(estimatedSavings)}</strong> ({kitchenConfig.pricing.estimatedSavingsRange} rider fees + lower direct menu prices).
+            </div>
+
+            <div className="mt-5">
+              <ManualBookingStrip
+                compact
+                heading="Prefer booking by phone?"
+                message="Namaskara Banuvarada Badoota! I prefer booking my order by phone/WhatsApp."
+              />
             </div>
 
             <p className="mt-4 text-[11px] leading-relaxed text-ink-subtle">

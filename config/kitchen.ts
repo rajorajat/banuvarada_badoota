@@ -1,8 +1,7 @@
 export type MenuCategory =
-  | "Badoota Combos"
-  | "Biryani & Mudde"
-  | "Naati Curries"
-  | "Dry Fries & Starters";
+  | "Biryani & Staples"
+  | "Naati Curries & Gravy"
+  | "Starters & Fries";
 
 export type SpiceLevel = "Mild" | "Medium" | "Byadagi Fiery";
 
@@ -20,6 +19,12 @@ export type DishVisualStyle =
   | "thatte-idli"
   | "bassaru";
 
+export interface CustomizationOption {
+  id: string;
+  label: string;
+  priceInr: number;
+}
+
 export interface KitchenMenuItem {
   id: string;
   slug: string;
@@ -35,17 +40,13 @@ export interface KitchenMenuItem {
   isSignature?: boolean;
   isAvailable: boolean;
   sortOrder: number;
-  /**
-   * Optional real photo URL or local path (e.g. "/images/donne-biryani.jpg").
-   * When omitted, an editorial illustrated plate matching `visualStyle` renders.
-   */
   imageUrl?: string;
   visualStyle: DishVisualStyle;
-  /** Subtle folio number for editorial card layout */
   plateNo: string;
-  /** Short ingredient note shown on dish card */
   notes: string;
 }
+
+export const MENU_SEED_VERSION = 2;
 
 export const kitchenConfig = {
   brand: {
@@ -54,27 +55,23 @@ export const kitchenConfig = {
     kannadaName: "ಭಾನುವಾರದ ಬಾಡೂಟ",
     tagline: "Sunday's Feast, Cooked Fresh at Home.",
     subTagline:
-      "Small-batch Karnataka heirloom non-veg cooking — hand-ground Byadagi masalas, farm-raised naati koli, and hot ragi mudde delivered straight from our kitchen stove.",
+      "Small-batch Karnataka heirloom non-veg cooking — freshly ground spices, tender chicken biryani, naati koli sambar, and hot ragi mudde delivered straight from our kitchen stove.",
     established: "Est. 2024 • Bengaluru Home Kitchen",
-    batchLabel: "Batch #04 • Sunday Edition",
-    neighborhood: "Indiranagar & East Bengaluru",
+    batchLabel: "Official Menu • Sunday Edition",
+    neighborhood: "Bengaluru Home Cloud Kitchen",
+    logoPath: "/images/logo.jpg",
+    menuPosterPath: "/images/menu-poster.jpg",
   },
 
-  /**
-   * Kitchen live status shown on the hero card & checkout banner.
-   */
   status: {
     isOpen: true,
     badgeLabel: "Open for Pre-Orders • Today's Feast",
     closedLabel: "Kitchen Closed • Next Batch Opens Saturday 6 PM",
     dispatchWindow: "12:00 PM – 3:30 PM & 7:00 PM – 9:30 PM",
     prepNote: "Cooked fresh on order • Cast-iron & stone-ground masalas",
-    deliveryRadius: "Delivered within 7 km by our own riders",
+    deliveryRadius: "Delivered by our own kitchen riders",
   },
 
-  /**
-   * Direct ordering savings & delivery fee configuration.
-   */
   pricing: {
     directDeliveryFeeInr: 0,
     estimatedSavingsRange: "₹45–₹65",
@@ -84,10 +81,6 @@ export const kitchenConfig = {
     currencySymbol: "₹",
   },
 
-  /**
-   * Outbound aggregator links (Swiggy / Zomato).
-   * Update these with your live restaurant URLs anytime.
-   */
   aggregators: {
     swiggyUrl: "https://www.swiggy.com/search?query=Banuvarada+Badoota",
     zomatoUrl: "https://www.zomato.com/bangalore/search?q=Banuvarada%20Badoota",
@@ -96,21 +89,18 @@ export const kitchenConfig = {
   },
 
   /**
-   * Payment & WhatsApp order confirmation details.
-   * Currently Cash on Delivery (COD) only. Replace WhatsApp number (digits only with country code).
+   * Payment & manual booking phone/WhatsApp details.
+   * Currently Cash on Delivery (COD) only.
    */
   payments: {
     cashOnDelivery: true,
     upiEnabled: false,
-    whatsappNumber: "919845000000", // Country code + 10 digits, no '+' or spaces
-    displayPhone: "+91 98450 00000",
+    supportPhone: "+91 99804 66473",
+    displayPhone: "+91 99804 66473",
+    whatsappNumber: "919980466473",
     supportEmail: "hello@banuvaradabadoota.in",
   },
 
-  /**
-   * Admin Gmail address(es) permitted to view & manage incoming orders at /admin.
-   * Case-insensitive match. Update with the kitchen owner's Gmail before deploying.
-   */
   adminEmails: [
     "owner@banuvaradabadoota.in",
     "banuvaradabadoota@gmail.com",
@@ -118,252 +108,212 @@ export const kitchenConfig = {
 
   categories: [
     "All",
-    "Badoota Combos",
-    "Biryani & Mudde",
-    "Naati Curries",
-    "Dry Fries & Starters",
+    "Biryani & Staples",
+    "Naati Curries & Gravy",
+    "Starters & Fries",
   ] as const,
 
   /**
-   * Seeded authentic Karnataka non-veg menu.
-   * Mirrors the rows seeded in `supabase/schema.sql`.
+   * Authoritative customization options (validated & priced server-side in POST /api/orders).
+   */
+  customizations: {
+    spiceLevels: ["Mild", "Medium", "Byadagi Fiery"] as SpiceLevel[],
+    sides: [
+      { id: "side-none", label: "No extra side", priceInr: 0 },
+      { id: "side-mudde", label: "Ragi Mudde (1 No)", priceInr: 35 },
+      { id: "side-rice", label: "Steamed White Rice", priceInr: 40 },
+      { id: "side-sambar", label: "Extra Naati Sambar / Sherva", priceInr: 45 },
+    ] as CustomizationOption[],
+    addons: [
+      { id: "addon-extra-piece", label: "Extra Chicken Piece", priceInr: 60 },
+      { id: "addon-extra-egg", label: "Extra Boiled Egg", priceInr: 20 },
+      { id: "addon-extra-gravy", label: "Extra Gravy / Sambar", priceInr: 40 },
+      { id: "addon-extra-mudde", label: "Extra Ragi Mudde", priceInr: 35 },
+      { id: "addon-extra-rice", label: "Extra White Rice", priceInr: 35 },
+    ] as CustomizationOption[],
+  },
+
+  /**
+   * Official Banuvarada Badoota menu transcribed from the attached menu image (9 dishes).
+   * Note: Prices were not printed on the poster — these realistic starting prices can be
+   * adjusted anytime right inside /admin -> Menu & Pricing.
    */
   menuItems: [
     {
-      id: "11111111-1111-4111-8111-111111111101",
-      slug: "naati-koli-saaru-ragi-mudde-combo",
-      name: "Naati Koli Saaru + Ragi Mudde Combo",
-      kannadaName: "ನಾಟಿ ಕೋಳಿ ಸಾರು • ರಾಗಿ ಮುದ್ದೆ",
-      category: "Badoota Combos",
+      id: "22222222-2222-4222-8222-222222222201",
+      slug: "chicken-biryani",
+      name: "Chicken Biryani",
+      kannadaName: "ಚಿಕನ್ ಬಿರಿಯಾನಿ",
+      category: "Biryani & Staples",
       description:
-        "Two steaming, ghee-brushed ragi mudde served alongside slow-simmered farm country chicken saaru tempered with roasted coriander, shallots, and stone-ground Byadagi masala.",
-      priceInr: 290,
-      aggregatorPriceInr: 355,
+        "Our crowned Sunday signature — aromatic rice slow-cooked with tender bone-in chicken, fresh mint, coriander, whole spices, and ghee. Served hot with cooling raita & sherva.",
+      priceInr: 240,
+      aggregatorPriceInr: 295,
       spiceLevel: "Medium",
-      prepBadge: "Slow-cooked",
+      prepBadge: "House Signature",
       serves: "Serves 1",
       isSignature: true,
       isAvailable: true,
       sortOrder: 1,
-      visualStyle: "mudde",
-      imageUrl: "/images/ragi-mudde-combo.jpg",
+      visualStyle: "biryani",
       plateNo: "01",
-      notes: "Includes 2 Ragi Mudde, Saaru & 1 boiled egg",
+      notes: "Most loved Sunday classic • Placeholder ₹ price",
     },
     {
-      id: "11111111-1111-4111-8111-111111111102",
-      slug: "sunday-badoota-feast-for-two",
-      name: "The Sunday Badoota Feast",
-      kannadaName: "ಭಾನುವಾರದ ಬಾಡೂಟದ ಎಲೆ",
-      category: "Badoota Combos",
+      id: "22222222-2222-4222-8222-222222222202",
+      slug: "naati-koli-sambar",
+      name: "Naati Koli Sambar (Country Chicken Sambar)",
+      kannadaName: "ನಾಟಿ ಕೋಳಿ ಸಾರು",
+      category: "Naati Curries & Gravy",
       description:
-        "Our full banana-leaf tradition boxed warm for two: 2 Ragi Mudde, Donne Chicken Biryani, Naati Koli Saaru, cast-iron Mutton Pepper Dry, 2 boiled eggs, onion-raita & fresh banana leaf.",
-      priceInr: 680,
-      aggregatorPriceInr: 820,
+        "Heirloom village-style country chicken sambar simmered slowly with roasted shallots, coriander, coconut, and hand-ground Karnataka masala.",
+      priceInr: 250,
+      aggregatorPriceInr: 310,
       spiceLevel: "Medium",
-      prepBadge: "Small Batch",
-      serves: "Serves 2",
+      prepBadge: "Slow-cooked",
+      serves: "Serves 1–2",
       isSignature: true,
       isAvailable: true,
       sortOrder: 2,
-      visualStyle: "feast",
-      imageUrl: "/images/hero-feast.jpg",
+      imageUrl: "/images/ragi-mudde-combo.jpg",
+      visualStyle: "saaru",
       plateNo: "02",
-      notes: "Complete Sunday feast • Limited to 20 boxes",
+      notes: "Pairs best with Mudde or Rice • Placeholder ₹ price",
     },
     {
-      id: "11111111-1111-4111-8111-111111111103",
-      slug: "donne-chicken-biryani",
-      name: "Donne Chicken Biryani (Nati Style)",
-      kannadaName: "ದೊನ್ನೆ ಚಿಕನ್ ಬಿರಿಯಾನಿ",
-      category: "Biryani & Mudde",
+      id: "22222222-2222-4222-8222-222222222203",
+      slug: "pepper-chicken",
+      name: "Pepper Chicken",
+      kannadaName: "ಪೆಪ್ಪರ್ ಚಿಕನ್",
+      category: "Starters & Fries",
       description:
-        "Fragrant short-grain jeera samba rice steamed in herb-mint-coriander masala with tender bone-in country chicken and cow ghee. Packed warm with cooling mosaru bajji & spicy sherva.",
-      priceInr: 240,
-      aggregatorPriceInr: 295,
-      spiceLevel: "Medium",
-      prepBadge: "Small Batch",
-      serves: "Serves 1",
+        "Succulent chicken tossed and roasted in freshly cracked black pepper, caramelized onions, garlic, and crisp curry leaves.",
+      priceInr: 220,
+      aggregatorPriceInr: 275,
+      spiceLevel: "Byadagi Fiery",
+      prepBadge: "Cast-Iron Roast",
+      serves: "Serves 1–2",
       isSignature: true,
       isAvailable: true,
       sortOrder: 3,
-      visualStyle: "biryani",
+      visualStyle: "pepper-dry",
       plateNo: "03",
-      notes: "Jeera samba rice • Served with raita & sherva",
+      notes: "Bold cracked pepper • Placeholder ₹ price",
     },
     {
-      id: "11111111-1111-4111-8111-111111111104",
-      slug: "mutton-pepper-dry",
-      name: "Mutton Pepper Dry (Cast-Iron Roast)",
-      kannadaName: "ಮಟನ್ ಪೆಪ್ಪರ್ ಡ್ರೈ",
-      category: "Dry Fries & Starters",
+      id: "22222222-2222-4222-8222-222222222204",
+      slug: "andhra-chili-gravy",
+      name: "Andhra Chili Gravy",
+      kannadaName: "ಆಂಧ್ರ ಚಿಲ್ಲಿ ಗ್ರೇವಿ",
+      category: "Naati Curries & Gravy",
       description:
-        "Tender bone-in goat braised in ginger-garlic stock, then dry-roasted in a seasoned cast-iron kadai with freshly cracked Tellicherry black pepper, caramelized shallots, and crisp curry leaves.",
-      priceInr: 340,
-      aggregatorPriceInr: 410,
+        "Fiery, glossy green & red chilli chicken gravy simmered with garlic, ginger, and aromatic curry leaves — vibrant heat that pairs wonderfully with biryani or rice.",
+      priceInr: 230,
+      aggregatorPriceInr: 285,
       spiceLevel: "Byadagi Fiery",
-      prepBadge: "Slow-cooked",
-      serves: "Serves 2",
-      isSignature: true,
+      prepBadge: "Spicy Favourite",
+      serves: "Serves 1–2",
       isAvailable: true,
       sortOrder: 4,
-      visualStyle: "pepper-dry",
+      visualStyle: "ghee-roast",
       plateNo: "04",
-      notes: "Cracked black pepper • Zero artificial colour",
+      notes: "Rich tangy chilli gravy • Placeholder ₹ price",
     },
     {
-      id: "11111111-1111-4111-8111-111111111105",
-      slug: "mutton-donne-biryani",
-      name: "Mutton Donne Biryani",
-      kannadaName: "ಮಟನ್ ದೊನ್ನೆ ಬಿರಿಯಾನಿ",
-      category: "Biryani & Mudde",
+      id: "22222222-2222-4222-8222-222222222205",
+      slug: "lemon-chicken",
+      name: "Lemon Chicken",
+      kannadaName: "ಲೆಮನ್ ಚಿಕನ್",
+      category: "Starters & Fries",
       description:
-        "Slow-braised tender mutton layered with spiced pudina-green chilli paste, whole garam masala, and aged jeera samba rice cooked in mutton bone broth and desi ghee.",
-      priceInr: 360,
-      aggregatorPriceInr: 435,
-      spiceLevel: "Byadagi Fiery",
-      prepBadge: "Small Batch",
-      serves: "Serves 1",
+        "Juicy chicken pan-finished in a bright, zesty fresh lemon, green chilli, crushed pepper, and coriander glaze.",
+      priceInr: 220,
+      aggregatorPriceInr: 270,
+      spiceLevel: "Mild",
+      prepBadge: "Fresh Zest",
+      serves: "Serves 1–2",
       isAvailable: true,
       sortOrder: 5,
-      visualStyle: "mutton-biryani",
+      visualStyle: "bassaru",
       plateNo: "05",
-      notes: "Slow-braised 3 hrs • Served with raita & sherva",
+      notes: "Light, tangy & citrusy • Placeholder ₹ price",
     },
     {
-      id: "11111111-1111-4111-8111-111111111106",
-      slug: "nati-koli-roast",
-      name: "Nati Koli Ghee Roast",
-      kannadaName: "ನಾಟಿ ಕೋಳಿ ರೋಸ್ಟ್",
-      category: "Dry Fries & Starters",
+      id: "22222222-2222-4222-8222-222222222206",
+      slug: "chicken-manchurian",
+      name: "Chicken Manchurian",
+      kannadaName: "ಚಿಕನ್ ಮಂಚೂರಿಯನ್",
+      category: "Starters & Fries",
       description:
-        "Country chicken simmered down until succulent and coated in a rich, glossy Byadagi chilli, tamarind, fenugreek, and pure cow ghee masala roast.",
-      priceInr: 250,
-      aggregatorPriceInr: 305,
+        "Golden chicken bites tossed in a savory garlic-ginger-spring onion glaze with crisp peppers and a gentle Indo-Chinese kick.",
+      priceInr: 210,
+      aggregatorPriceInr: 260,
       spiceLevel: "Medium",
-      prepBadge: "Made to Order",
+      prepBadge: "Crowd Favourite",
       serves: "Serves 1–2",
       isAvailable: true,
       sortOrder: 6,
       visualStyle: "ghee-roast",
       plateNo: "06",
-      notes: "Pure cow ghee • Sun-dried Byadagi chillies",
+      notes: "Tossed fresh on order • Placeholder ₹ price",
     },
     {
-      id: "11111111-1111-4111-8111-111111111107",
-      slug: "naati-koli-saaru",
-      name: "Naati Koli Saaru (Village Curry)",
-      kannadaName: "ನಾಟಿ ಕೋಳಿ ಸಾರು",
-      category: "Naati Curries",
+      id: "22222222-2222-4222-8222-222222222207",
+      slug: "egg-masala",
+      name: "Egg Masala",
+      kannadaName: "ಮೊಟ್ಟೆ ಮಸಾಲಾ",
+      category: "Naati Curries & Gravy",
       description:
-        "Our heirloom Sunday gravy — deeply aromatic thin curry built on roasted coconut, dry poppy seeds, cinnamon, shallots, and hand-pounded village spice mix.",
-      priceInr: 230,
-      aggregatorPriceInr: 285,
-      spiceLevel: "Byadagi Fiery",
-      prepBadge: "Slow-cooked",
-      serves: "Serves 2",
-      isAvailable: true,
-      sortOrder: 7,
-      visualStyle: "saaru",
-      plateNo: "07",
-      notes: "Pairs best with Ragi Mudde or Thatte Idli",
-    },
-    {
-      id: "11111111-1111-4111-8111-111111111108",
-      slug: "boti-gojju-old-bengaluru",
-      name: "Boti Gojju (Old Bengaluru Style)",
-      kannadaName: "ಬೋಟಿ ಗೊಜ್ಜು",
-      category: "Naati Curries",
-      description:
-        "Meticulously cleaned mutton boti slow-cooked over low flame with roasted sesame, grated kopra, green chilli, dill leaves (sabbasige), and bold black pepper.",
-      priceInr: 260,
-      aggregatorPriceInr: 320,
-      spiceLevel: "Byadagi Fiery",
-      prepBadge: "Small Batch",
-      serves: "Serves 2",
-      isAvailable: true,
-      sortOrder: 8,
-      visualStyle: "boti",
-      plateNo: "08",
-      notes: "Sunday morning classic • Cleaned 3x in turmeric",
-    },
-    {
-      id: "11111111-1111-4111-8111-111111111109",
-      slug: "malabar-parotta-mutton-kurma-combo",
-      name: "Parotta & Mutton Kurma Combo",
-      kannadaName: "ಪರೋಟಾ • ಮಟನ್ ಕುರ್ಮ",
-      category: "Badoota Combos",
-      description:
-        "Two hand-layered, flaky golden parottas paired with rich coconut-poppy-seed Karnataka mutton kurma and a touch of caramelized shallot tempering.",
-      priceInr: 340,
-      aggregatorPriceInr: 410,
+        "Halved boiled farm eggs simmered in a rich onion-tomato-coconut masala tempered with turmeric, roasted red chillies, and fresh coriander.",
+      priceInr: 140,
+      aggregatorPriceInr: 180,
       spiceLevel: "Medium",
-      prepBadge: "Fresh Tawa",
+      prepBadge: "Home Classic",
       serves: "Serves 1",
       isAvailable: true,
-      sortOrder: 9,
-      visualStyle: "parotta",
-      imageUrl: "/images/parotta-kurma.jpg",
-      plateNo: "09",
-      notes: "2 flaky parottas + slow-simmered mutton sherva",
+      sortOrder: 7,
+      imageUrl: "/images/egg-masala.jpg",
+      visualStyle: "egg-masala",
+      plateNo: "07",
+      notes: "2 farm eggs • Placeholder ₹ price",
     },
     {
-      id: "11111111-1111-4111-8111-111111111110",
-      slug: "thatte-idli-naati-koli-combo",
-      name: "Thatte Idli & Naati Koli Saaru",
-      kannadaName: "ತಟ್ಟೆ ಇಡ್ಲಿ • ಕೋಳಿ ಸಾರು",
-      category: "Badoota Combos",
+      id: "22222222-2222-4222-8222-222222222208",
+      slug: "chili-chicken",
+      name: "Chili Chicken",
+      kannadaName: "ಚಿಲ್ಲಿ ಚಿಕನ್",
+      category: "Starters & Fries",
       description:
-        "Two pillow-soft, cloud-like Bidadi-style thatte idlis served with generous ladles of hot Naati Koli Saaru and a drizzle of fragrant homemade ghee.",
-      priceInr: 210,
-      aggregatorPriceInr: 260,
+        "Crisp tender chicken stir-fried with bell peppers, red onions, green chillies, and toasted garlic in a bold glossy sauce.",
+      priceInr: 220,
+      aggregatorPriceInr: 270,
+      spiceLevel: "Medium",
+      prepBadge: "Made to Order",
+      serves: "Serves 1–2",
+      isAvailable: true,
+      sortOrder: 8,
+      visualStyle: "pepper-dry",
+      plateNo: "08",
+      notes: "Crispy starter • Placeholder ₹ price",
+    },
+    {
+      id: "22222222-2222-4222-8222-222222222209",
+      slug: "mudde-rice",
+      name: "Mudde / Rice",
+      kannadaName: "ರಾಗಿ ಮುದ್ದೆ / ಅನ್ನ",
+      category: "Biryani & Staples",
+      description:
+        "Soft hand-rolled ragi mudde and/or steaming hot white rice — the essential staple pairing for Naati Koli Sambar, Andhra Chili Gravy, or Egg Masala.",
+      priceInr: 80,
+      aggregatorPriceInr: 110,
       spiceLevel: "Mild",
       prepBadge: "Fresh Steamed",
       serves: "Serves 1",
       isAvailable: true,
-      sortOrder: 10,
-      visualStyle: "thatte-idli",
-      plateNo: "10",
-      notes: "2 soft plate idlis + warm chicken saaru",
-    },
-    {
-      id: "11111111-1111-4111-8111-111111111111",
-      slug: "kundapura-egg-masala",
-      name: "Kundapura Egg Masala",
-      kannadaName: "ಮೊಟ್ಟೆ ಮಸಾಲಾ",
-      category: "Naati Curries",
-      description:
-        "Two halved farm eggs nestled in a velvety coastal-Karnataka gravy of caramelized onions, roasted red chillies, grated coconut, and fresh curry leaves.",
-      priceInr: 140,
-      aggregatorPriceInr: 185,
-      spiceLevel: "Medium",
-      prepBadge: "Made to Order",
-      serves: "Serves 1",
-      isAvailable: true,
-      sortOrder: 11,
-      visualStyle: "egg-masala",
-      imageUrl: "/images/egg-masala.jpg",
-      plateNo: "11",
-      notes: "2 farm eggs • Mildly sweet roasted onion base",
-    },
-    {
-      id: "11111111-1111-4111-8111-111111111112",
-      slug: "ragi-mudde-bassaru-ghee",
-      name: "Ragi Mudde (2 Nos) with Bassaru & Ghee",
-      kannadaName: "ರಾಗಿ ಮುದ್ದೆ • ಬಸ್ಸಾರು",
-      category: "Biryani & Mudde",
-      description:
-        "Classic Mandya-style hand-rolled finger millet balls finished with pure ghee and paired with hearty greens bassaru and roasted chilli-garlic palya.",
-      priceInr: 130,
-      aggregatorPriceInr: 170,
-      spiceLevel: "Mild",
-      prepBadge: "Home Classic",
-      serves: "Serves 1",
-      isAvailable: true,
-      sortOrder: 12,
-      visualStyle: "bassaru",
-      plateNo: "12",
-      notes: "Stone-milled ragi • Ideal add-on with curries",
+      sortOrder: 9,
+      visualStyle: "mudde",
+      plateNo: "09",
+      notes: "Choose Mudde, Rice, or Half & Half • Placeholder ₹ price",
     },
   ] as KitchenMenuItem[],
 };

@@ -20,6 +20,7 @@ import {
 } from "@/lib/utils";
 import { OrderStatusStepper } from "@/components/OrderStatusStepper";
 import { FeedbackCard } from "@/components/FeedbackCard";
+import { ManualBookingStrip } from "@/components/ManualBookingStrip";
 
 export default function OrderDetailPage() {
   const params = useParams<{ id: string }>();
@@ -236,19 +237,38 @@ export default function OrderDetailPage() {
               Order Receipt
             </h2>
             <ul className="mt-3 divide-y divide-parchment-border text-sm">
-              {(order.order_items ?? []).map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-center justify-between py-2.5"
-                >
-                  <span className="text-ink">
-                    {item.quantity} × {item.item_name}
-                  </span>
-                  <span className="font-semibold text-ink">
-                    {formatInr(item.line_total_inr)}
-                  </span>
-                </li>
-              ))}
+              {(order.order_items ?? []).map((item) => {
+                const c = item.customization;
+                const details: string[] = [];
+                if (c?.spiceLevel) details.push(`${c.spiceLevel} spice`);
+                if (c?.sideLabel && c.sideId !== "side-none") {
+                  details.push(`Side: ${c.sideLabel}`);
+                }
+                if (c?.addons?.length) {
+                  details.push(`Add: ${c.addons.map((a) => a.label).join(", ")}`);
+                }
+                if (c?.cookingNote) details.push(`Note: "${c.cookingNote}"`);
+                return (
+                  <li
+                    key={item.id}
+                    className="flex items-start justify-between gap-3 py-2.5"
+                  >
+                    <div>
+                      <span className="text-ink">
+                        {item.quantity} × {item.item_name}
+                      </span>
+                      {details.length > 0 && (
+                        <p className="mt-0.5 text-[11px] text-ink-subtle">
+                          {details.join(" • ")}
+                        </p>
+                      )}
+                    </div>
+                    <span className="shrink-0 font-semibold text-ink">
+                      {formatInr(item.line_total_inr)}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
 
             <div className="mt-4 space-y-2 border-t border-parchment-border pt-4 text-sm">
@@ -271,6 +291,15 @@ export default function OrderDetailPage() {
           </div>
         </div>
 
+      </div>
+
+      {/* Manual Booking / Help Strip */}
+      <div className="mt-6">
+        <ManualBookingStrip
+          compact
+          heading="Need help with your order?"
+          message={`Namaskara Banuvarada Badoota! Checking on my order ${order.order_number}.`}
+        />
       </div>
 
       {/* Post-Delivery Feedback Survey */}

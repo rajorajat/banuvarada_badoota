@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { kitchenConfig } from "@/config/kitchen";
 import type { BulkEventType, BulkInquiry } from "@/lib/supabase/types";
+import { ManualBookingStrip } from "@/components/ManualBookingStrip";
 
 const EVENT_TYPES: BulkEventType[] = [
   "Corporate Event",
@@ -152,6 +153,12 @@ export default function BulkOrdersPage() {
               </p>
             </div>
           ))}
+
+          <ManualBookingStrip
+            compact
+            heading="Quick Event Quote"
+            message="Namaskara Banuvarada Badoota! I want to enquire about a bulk / catering order."
+          />
         </div>
 
         {/* Right: Inquiry Form */}

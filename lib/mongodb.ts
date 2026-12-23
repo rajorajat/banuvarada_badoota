@@ -1,5 +1,9 @@
 import { MongoClient, type Db, type Collection } from "mongodb";
-import { kitchenConfig, type KitchenMenuItem } from "@/config/kitchen";
+import {
+  kitchenConfig,
+  MENU_SEED_VERSION,
+  type KitchenMenuItem,
+} from "@/config/kitchen";
 import type {
   Address,
   BulkInquiry,
@@ -102,22 +106,33 @@ export async function ensureFeedbackIndex(): Promise<void> {
 
 /**
  * Automatically seeds MongoDB `menu_items` from `/config/kitchen.ts` on first read
- * if the collection is empty.
+ * or when `MENU_SEED_VERSION` advances (e.g., when switching to the official menu poster).
  */
 export async function ensureMenuSeeded(): Promise<void> {
   if (global.__menuSeeded) return;
+  const db = await getMongoDb();
+  const metaCol = db.collection<{ _id: string; version: number }>("app_meta");
   const { menuItems } = await getCollections();
+
+  const meta = await metaCol.findOne({ _id: "menu_seed" });
   const count = await menuItems.estimatedDocumentCount();
-  if (count === 0) {
+
+  if (count === 0 || !meta || meta.version < MENU_SEED_VERSION) {
     const now = new Date().toISOString();
     const docs: MenuItemDoc[] = kitchenConfig.menuItems.map((item) => ({
       ...item,
       _id: item.id,
       updatedAt: now,
     }));
+    await menuItems.deleteMany({});
     await menuItems.insertMany(docs, { ordered: false }).catch(() => {
       // Ignore duplicate key race across cold-start workers
     });
+    await metaCol.updateOne(
+      { _id: "menu_seed" },
+      { $set: { version: MENU_SEED_VERSION } },
+      { upsert: true }
+    );
   }
   global.__menuSeeded = true;
 }

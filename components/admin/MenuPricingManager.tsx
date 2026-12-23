@@ -44,10 +44,9 @@ type DraftEdit = {
 };
 
 const EDITABLE_CATEGORIES: MenuCategory[] = [
-  "Badoota Combos",
-  "Biryani & Mudde",
-  "Naati Curries",
-  "Dry Fries & Starters",
+  "Biryani & Staples",
+  "Naati Curries & Gravy",
+  "Starters & Fries",
 ];
 
 const SPICE_OPTIONS: SpiceLevel[] = ["Mild", "Medium", "Byadagi Fiery"];
@@ -70,7 +69,9 @@ export function MenuPricingManager({
   const [showAddForm, setShowAddForm] = useState(false);
   const [newName, setNewName] = useState("");
   const [newKannada, setNewKannada] = useState("");
-  const [newCategory, setNewCategory] = useState<MenuCategory>("Naati Curries");
+  const [newCategory, setNewCategory] = useState<MenuCategory>(
+    "Naati Curries & Gravy"
+  );
   const [newSpice, setNewSpice] = useState<SpiceLevel>("Medium");
   const [newDirectPrice, setNewDirectPrice] = useState("240");
   const [newAggPrice, setNewAggPrice] = useState("295");

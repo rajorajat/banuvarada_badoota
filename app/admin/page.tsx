@@ -803,15 +803,38 @@ function AdminConsoleContent() {
                             </td>
 
                             <td className="max-w-[200px] px-4 py-4">
-                              <ul className="space-y-1 text-xs text-ink">
-                                {(order.order_items ?? []).map((item) => (
-                                  <li key={item.id}>
-                                    <span className="font-bold">
-                                      {item.quantity}×
-                                    </span>{" "}
-                                    {item.item_name}
-                                  </li>
-                                ))}
+                              <ul className="space-y-1.5 text-xs text-ink">
+                                {(order.order_items ?? []).map((item) => {
+                                  const c = item.customization;
+                                  const details: string[] = [];
+                                  if (c?.spiceLevel) {
+                                    details.push(`${c.spiceLevel} spice`);
+                                  }
+                                  if (c?.sideLabel && c.sideId !== "side-none") {
+                                    details.push(`Side: ${c.sideLabel}`);
+                                  }
+                                  if (c?.addons?.length) {
+                                    details.push(
+                                      `Add: ${c.addons.map((a) => a.label).join(", ")}`
+                                    );
+                                  }
+                                  if (c?.cookingNote) {
+                                    details.push(`Note: "${c.cookingNote}"`);
+                                  }
+                                  return (
+                                    <li key={item.id}>
+                                      <span className="font-bold">
+                                        {item.quantity}×
+                                      </span>{" "}
+                                      {item.item_name}
+                                      {details.length > 0 && (
+                                        <p className="mt-0.5 text-[10px] leading-snug text-ink-subtle">
+                                          {details.join(" • ")}
+                                        </p>
+                                      )}
+                                    </li>
+                                  );
+                                })}
                               </ul>
                             </td>
 

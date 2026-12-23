@@ -73,6 +73,15 @@ export interface Address {
   created_at: string;
 }
 
+export interface ItemCustomization {
+  spiceLevel?: string;
+  sideId?: string;
+  sideLabel?: string;
+  sidePriceInr?: number;
+  addons?: { id: string; label: string; priceInr: number }[];
+  cookingNote?: string;
+}
+
 export interface OrderItem {
   id: string;
   order_id: string;
@@ -81,6 +90,7 @@ export interface OrderItem {
   unit_price_inr: number;
   quantity: number;
   line_total_inr: number;
+  customization?: ItemCustomization | null;
 }
 
 export interface Order {

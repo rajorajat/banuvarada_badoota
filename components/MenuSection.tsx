@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Flame, Search } from "lucide-react";
+import { ArrowRight, ExternalLink, Flame, Search, Sparkles } from "lucide-react";
 import {
   kitchenConfig,
   type KitchenMenuItem,
@@ -10,6 +10,8 @@ import {
 } from "@/config/kitchen";
 import { useKitchenMenu } from "@/lib/menu";
 import { DishCard } from "./DishCard";
+import { BuildComboModal } from "./BuildComboModal";
+import { ManualBookingStrip } from "./ManualBookingStrip";
 
 interface MenuSectionProps {
   dishes?: KitchenMenuItem[];
@@ -31,6 +33,7 @@ export function MenuSection({
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedSpice, setSelectedSpice] = useState<"All" | SpiceLevel>("All");
   const [query, setQuery] = useState("");
+  const [comboOpen, setComboOpen] = useState(false);
 
   const filteredDishes = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -69,15 +72,26 @@ export function MenuSection({
           </p>
         </div>
 
-        {previewLimit && (
-          <Link
-            href="/menu"
-            className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-ink px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-ink hover:text-cream md:self-auto"
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+          <button
+            type="button"
+            onClick={() => setComboOpen(true)}
+            className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-full bg-turmeric px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-turmeric-dark hover:text-cream"
           >
-            View Full Menu ({dishes.length})
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        )}
+            <Sparkles className="h-3.5 w-3.5" />
+            Build Your Own Combo
+          </button>
+
+          {previewLimit && (
+            <Link
+              href="/menu"
+              className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full border border-ink px-5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-ink hover:text-cream"
+            >
+              View Full Menu ({dishes.length})
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Category Filter Tabs */}
@@ -178,8 +192,13 @@ export function MenuSection({
         </div>
       )}
 
+      {/* Manual Phone / WhatsApp Booking Bar */}
+      <div className="mt-10">
+        <ManualBookingStrip compact />
+      </div>
+
       {/* Subtle Aggregator Pill Bar */}
-      <div className="mt-14 flex flex-col items-center justify-center gap-3 rounded-full border border-parchment-border bg-cream-warm/70 px-5 py-3.5 text-center sm:inline-flex sm:w-full sm:flex-row sm:justify-between sm:px-7">
+      <div className="mt-5 flex flex-col items-center justify-center gap-3 rounded-full border border-parchment-border bg-cream-warm/70 px-5 py-3.5 text-center sm:inline-flex sm:w-full sm:flex-row sm:justify-between sm:px-7">
         <p className="text-xs font-medium text-ink-muted sm:text-sm">
           Prefer ordering via food apps?{" "}
           <span className="font-semibold text-ink">
@@ -208,6 +227,10 @@ export function MenuSection({
           </a>
         </div>
       </div>
+
+      {comboOpen && (
+        <BuildComboModal dishes={dishes} onClose={() => setComboOpen(false)} />
+      )}
     </section>
   );
 }

@@ -56,10 +56,20 @@ async function sendTelegramHtml(html: string): Promise<{
 
 export async function sendOrderToTelegram(order: Order) {
   const itemsLines = (order.order_items ?? [])
-    .map(
-      (item) =>
-        `• ${item.quantity}x ${escapeHtml(item.item_name)} — ${formatInr(item.line_total_inr)}`
-    )
+    .map((item) => {
+      const c = item.customization;
+      const details: string[] = [];
+      if (c?.spiceLevel) details.push(`${c.spiceLevel} spice`);
+      if (c?.sideLabel && c.sideId !== "side-none") details.push(`Side: ${c.sideLabel}`);
+      if (c?.addons?.length) {
+        details.push(`Add: ${c.addons.map((a) => a.label).join(", ")}`);
+      }
+      if (c?.cookingNote) details.push(`Note: "${c.cookingNote}"`);
+      const detailLine = details.length
+        ? `\n   <i>(${escapeHtml(details.join(" • "))})</i>`
+        : "";
+      return `• ${item.quantity}x ${escapeHtml(item.item_name)} — ${formatInr(item.line_total_inr)}${detailLine}`;
+    })
     .join("\n");
 
   const phoneClean = order.customer_phone.replace(/[^\d+]/g, "");

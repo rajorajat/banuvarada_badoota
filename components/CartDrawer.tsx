@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { kitchenConfig } from "@/config/kitchen";
-import { useCartHydrated } from "@/store/cart";
+import { formatCustomizationSummary, useCartHydrated } from "@/store/cart";
 import { calculateEstimatedSavings, formatInr } from "@/lib/utils";
 
 export function CartDrawer() {
@@ -130,8 +130,12 @@ export function CartDrawer() {
                 </div>
               ) : (
                 <ul className="divide-y divide-parchment-border">
-                  {items.map((item) => (
-                    <li key={item.id} className="flex items-start justify-between gap-4 py-4 first:pt-0">
+                  {items.map((item) => {
+                    const customSummary = formatCustomizationSummary(
+                      item.customization
+                    );
+                    return (
+                    <li key={item.cartKey} className="flex items-start justify-between gap-4 py-4 first:pt-0">
                       <div className="min-w-0 flex-1">
                         <p className="font-serif text-base font-semibold leading-snug text-ink">
                           {item.name}
@@ -139,6 +143,11 @@ export function CartDrawer() {
                         <p className="font-kannada text-[11px] text-byadagi/75">
                           {item.kannadaName}
                         </p>
+                        {customSummary && (
+                          <p className="mt-1 rounded-lg bg-cream-warm px-2 py-1 text-[11px] leading-snug text-ink-muted">
+                            {customSummary}
+                          </p>
+                        )}
                         <p className="mt-1 text-sm font-medium text-ink-muted">
                           {formatInr(item.priceInr)} each
                         </p>
@@ -147,7 +156,7 @@ export function CartDrawer() {
                             <button
                               type="button"
                               aria-label={`Decrease quantity of ${item.name}`}
-                              onClick={() => decrement(item.id)}
+                              onClick={() => decrement(item.cartKey)}
                               className="flex h-6 w-6 items-center justify-center rounded-full text-ink hover:bg-cream-warm"
                             >
                               <Minus className="h-3 w-3" />
@@ -158,7 +167,7 @@ export function CartDrawer() {
                             <button
                               type="button"
                               aria-label={`Increase quantity of ${item.name}`}
-                              onClick={() => increment(item.id)}
+                              onClick={() => increment(item.cartKey)}
                               className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-cream hover:bg-byadagi"
                             >
                               <Plus className="h-3 w-3" />
@@ -166,7 +175,7 @@ export function CartDrawer() {
                           </div>
                           <button
                             type="button"
-                            onClick={() => removeItem(item.id)}
+                            onClick={() => removeItem(item.cartKey)}
                             className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-subtle hover:text-byadagi"
                           >
                             <Trash2 className="h-3 w-3" />
@@ -178,7 +187,8 @@ export function CartDrawer() {
                         {formatInr(item.priceInr * item.quantity)}
                       </span>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               )}
             </div>

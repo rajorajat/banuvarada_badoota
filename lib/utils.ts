@@ -11,7 +11,18 @@ export function paymentModeLabel(): string {
 
 export function buildWhatsAppOrderUrl(order: Order): string {
   const itemsText = (order.order_items ?? [])
-    .map((item) => `• ${item.quantity}x ${item.item_name} — ${formatInr(item.line_total_inr)}`)
+    .map((item) => {
+      const c = item.customization;
+      const parts: string[] = [];
+      if (c?.spiceLevel) parts.push(`${c.spiceLevel} spice`);
+      if (c?.sideLabel && c.sideId !== "side-none") parts.push(`Side: ${c.sideLabel}`);
+      if (c?.addons?.length) {
+        parts.push(`Add: ${c.addons.map((a) => a.label).join(", ")}`);
+      }
+      if (c?.cookingNote) parts.push(`Note: "${c.cookingNote}"`);
+      const extra = parts.length ? ` (${parts.join(" • ")})` : "";
+      return `• ${item.quantity}x ${item.item_name}${extra} — ${formatInr(item.line_total_inr)}`;
+    })
     .join("\n");
 
   const message = [

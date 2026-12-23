@@ -14,6 +14,7 @@ import { kitchenConfig } from "@/config/kitchen";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { MenuSection } from "@/components/MenuSection";
 import { BulkOrderBanner } from "@/components/BulkOrderBanner";
+import { ManualBookingStrip } from "@/components/ManualBookingStrip";
 
 export default function HomePage() {
   const isOpen = kitchenConfig.status.isOpen;
@@ -288,6 +289,13 @@ export default function HomePage() {
           </ScrollReveal>
         </div>
       </section>
+
+      {/* ------------------------------------------------------------------ */}
+      {/* MANUAL BOOKING CALL / WHATSAPP STRIP                                */}
+      {/* ------------------------------------------------------------------ */}
+      <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+        <ManualBookingStrip />
+      </div>
 
       {/* ------------------------------------------------------------------ */}
       {/* SIGNATURE MENU PREVIEW                                              */}
